@@ -1,0 +1,626 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-strong: var(--strong);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --font-sans: var(--font-instrument-sans);
+  --font-serif: var(--font-instrument-serif);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  color-scheme: light;
+  --paper: #fbfbfa;
+  --text: #6f6f6c;
+  --strong: #161615;
+  --faint: #a1a19d;
+  --line: #ebebe8;
+  --soft: #f2f2ef;
+  --blue: #3b82f6;
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --glide: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* No scroll anchoring: the rack and text slide up into place as the page loads, and the browser would scroll along
+     with them on every refresh, so the page crept down a little each time. Every block here has a fixed size anyway. */
+  overflow-anchor: none;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.003em;
+  overflow-x: clip;
+}
+
+/* iPhone Safari lets you pan sideways past body's clip when something is wider than the screen (the folder's soft
+   shadow is), so the page content clips itself too: no sideways scroll on any phone */
+main {
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--strong);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Two widths: the page column and the narrower text column */
+.column {
+  width: min(760px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.text-column {
+  width: min(460px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+/* The one serif in each block */
+.title {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: var(--strong);
+}
+
+/* The menu: three icons in a small pill at the top centre, the page fades out under it */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 18px 0 20px;
+}
+
+.nav::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 80px;
+  background: linear-gradient(var(--paper) 55%, rgb(251 251 250 / 0));
+  pointer-events: none;
+}
+
+.nav-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #a3a39f;
+  transition:
+    color 0.2s,
+    transform 0.3s var(--spring);
+}
+
+.nav-icon:hover {
+  color: var(--strong);
+}
+
+.nav-icon:active {
+  transform: scale(0.92);
+}
+
+.nav-icon.is-active {
+  color: var(--strong);
+}
+
+/* The white pill glides to the section you are in */
+.nav-pill {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 2px 6px -2px rgb(0 0 0 / 0.1);
+  transform: translateX(calc(var(--at, 0) * 40px));
+  transition: transform 0.6s var(--spring);
+  pointer-events: none;
+}
+
+/* Each icon names itself on hover */
+.nav-label {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--faint);
+  white-space: nowrap;
+  opacity: 0;
+  filter: blur(3px);
+  transform: translate(-50%, -3px);
+  transition:
+    opacity 0.2s,
+    filter 0.25s,
+    transform 0.35s var(--glide);
+  pointer-events: none;
+}
+
+.nav-icon:hover .nav-label,
+.nav-icon:focus-visible .nav-label {
+  opacity: 1;
+  filter: blur(0);
+  transform: translate(-50%, 0);
+}
+
+.underline-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.35s var(--glide),
+    color 0.2s;
+}
+
+.underline-link:hover {
+  background-size: 100% 1px;
+  color: var(--strong);
+}
+
+/* The rack on a soft panel whose edges melt into the page */
+.hero {
+  --d: 0.1s;
+  --feather: 44px;
+  --edge-x: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 0 0 / 0.2) calc(var(--feather) * 0.3),
+    rgb(0 0 0 / 0.65) calc(var(--feather) * 0.6),
+    #000 var(--feather),
+    #000 calc(100% - var(--feather)),
+    rgb(0 0 0 / 0.65) calc(100% - var(--feather) * 0.6),
+    rgb(0 0 0 / 0.2) calc(100% - var(--feather) * 0.3),
+    transparent
+  );
+  --edge-y: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.2) calc(var(--feather) * 0.3),
+    rgb(0 0 0 / 0.65) calc(var(--feather) * 0.6),
+    #000 var(--feather),
+    #000 calc(100% - var(--feather)),
+    rgb(0 0 0 / 0.65) calc(100% - var(--feather) * 0.6),
+    rgb(0 0 0 / 0.2) calc(100% - var(--feather) * 0.3),
+    transparent
+  );
+  position: relative;
+  width: min(760px, calc(100% - 48px));
+  height: 520px;
+  margin: 28px auto 0;
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--soft);
+  -webkit-mask-image: var(--edge-x), var(--edge-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--edge-x), var(--edge-y);
+  mask-composite: intersect;
+}
+
+.hint {
+  margin-top: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+@media (max-width: 640px) {
+  .hero {
+    --feather: 30px;
+    height: 460px;
+    margin-top: 12px;
+    border-radius: 22px;
+  }
+}
+
+/* The intro and its small details */
+.intro {
+  display: grid;
+  /* one column exactly as wide as the intro, even when the resized words in it are wider: otherwise the column grows
+     to fit them and every line of the intro gets longer */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  width: min(460px, calc(100% - 48px));
+  margin: 104px auto 0;
+  transition: color 0.3s;
+}
+
+.intro p {
+  margin: 0;
+}
+
+/* Each line of the intro comes out of a blur, one after the other */
+.intro > p {
+  animation: blur-in 1s var(--glide) backwards;
+  animation-delay: calc(0.3s + var(--n, 0) * 0.12s);
+}
+
+.intro > p:nth-child(2) {
+  --n: 1;
+}
+
+.intro > p:nth-child(3) {
+  --n: 2;
+}
+
+.intro > p:nth-child(4) {
+  --n: 3;
+}
+
+.intro .strong {
+  color: var(--strong);
+  transition: color 0.3s;
+}
+
+.intro.is-dim {
+  color: rgb(111 111 108 / 0.3);
+}
+
+.intro.is-dim .strong,
+.intro.is-dim .hover-word:not(.is-active),
+.intro.is-dim .pw:not(.is-active) {
+  color: rgb(22 22 21 / 0.3);
+}
+
+.intro.is-dim .rt-layer {
+  opacity: 0.35;
+}
+
+/* The email: a quiet button with a dotted underline that fills in on hover (the name and city use their own) */
+.hover-word {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--strong);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+/* The address and "Copied" share one spot; each word carries its own underline so it blurs with the word */
+.copy-morph {
+  display: inline-grid;
+  vertical-align: baseline;
+}
+
+.copy-addr,
+.copy-done {
+  grid-area: 1 / 1;
+  justify-self: start;
+  white-space: nowrap;
+  text-decoration: underline dotted #c6c6c1;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+
+.hover-word:hover .copy-addr,
+.hover-word:hover .copy-done {
+  text-decoration-color: currentColor;
+}
+
+.copy-done {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+/* Copied: the address blurs up and away, "Copied" blurs in from below, holds, then the address comes back the same
+   way. The box glides between the two measured widths so the full stop after it travels with it. */
+.copy-morph.is-copied {
+  animation: copy-width 2.6s both;
+}
+
+.copy-morph.is-copied .copy-addr {
+  animation: copy-addr 2.6s both;
+}
+
+.copy-morph.is-copied .copy-done {
+  animation: copy-done 2.6s both;
+}
+
+@keyframes copy-addr {
+  0% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+  10% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-0.3em);
+  }
+  79% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.3em);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+  94%,
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+@keyframes copy-done {
+  0%,
+  8% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(0.3em);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+  24%,
+  68% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
+  79%,
+  100% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-0.3em);
+  }
+}
+
+@keyframes copy-width {
+  0%,
+  6% {
+    width: var(--w-addr);
+    animation-timing-function: var(--glide);
+  }
+  24%,
+  74% {
+    width: var(--w-done);
+    animation-timing-function: var(--glide);
+  }
+  92%,
+  100% {
+    width: var(--w-addr);
+  }
+}
+
+/* The name and the city: DiMaac Postcard Words. They take the strong ink; the word fades with the rest while
+   another one is open. */
+.intro .pw {
+  color: var(--strong);
+}
+
+/* The email's 3D envelope */
+.envelope {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  z-index: 5;
+  width: 112px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 18px) scale(0.6) rotate(-18deg);
+  transition:
+    opacity 0.2s ease,
+    transform 0.6s var(--spring);
+}
+
+.envelope img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+
+.envelope-open {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1) rotate(-6deg);
+}
+
+.envelope-open img {
+  animation: bob 2.6s ease-in-out 0.6s infinite;
+}
+
+/* Copied: the envelope swoops up and away like it was sent */
+.envelope-sent {
+  opacity: 0;
+  transform: translate(10%, -72px) scale(0.55) rotate(16deg);
+  transition:
+    opacity 0.35s ease 0.2s,
+    transform 0.65s cubic-bezier(0.45, 0, 0.2, 1);
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-5px) rotate(3deg);
+  }
+}
+
+/* Project cards: a soft tinted panel with the project floating inside it as a small window */
+.card {
+  display: block;
+  color: var(--text);
+}
+
+.card-panel {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 20px;
+}
+
+.card-window {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 74%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.05),
+    0 2px 4px -2px rgb(0 0 0 / 0.08),
+    0 18px 36px -18px rgb(0 0 0 / 0.28);
+  transform: translate(-50%, -50%) perspective(900px) rotateX(calc(var(--py, 0) * 5deg)) rotateY(calc(var(--px, 0) * -6deg));
+  transition:
+    transform 0.7s var(--glide),
+    box-shadow 0.7s var(--glide);
+}
+
+/* On hover the window lifts and leans toward the pointer; the soft shadow slides the other way */
+.card:hover .card-window,
+.card:focus-visible .card-window {
+  transition:
+    transform 0.35s var(--glide),
+    box-shadow 0.7s var(--glide);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.05),
+    0 4px 8px -4px rgb(0 0 0 / 0.1),
+    calc(var(--px, 0) * -8px) 28px 48px -22px rgb(0 0 0 / 0.32);
+  transform: translate(-50%, calc(-50% - 6px)) perspective(900px) rotateX(calc(var(--py, 0) * 5deg)) rotateY(calc(var(--px, 0) * -6deg)) scale(1.03);
+}
+
+.card-arrow {
+  display: inline-block;
+  margin-left: 5px;
+  vertical-align: 1px;
+  opacity: 0;
+  transform: translate(-3px, 3px);
+  transition:
+    opacity 0.25s,
+    transform 0.4s var(--glide);
+}
+
+.card:hover .card-arrow,
+.card:focus-visible .card-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.card-window img,
+.card-window video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.45s ease;
+}
+
+.card-window video {
+  opacity: 0;
+}
+
+.card:hover .card-window video,
+.card:focus-visible .card-window video {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .card-window video {
+    opacity: 1;
+  }
+}
+
+/* The city clock in the footer rolls over to the visitor's own time on hover */
+.time-flip {
+  display: inline-block;
+  height: 1.5em;
+  overflow: hidden;
+  line-height: 1.5;
+  vertical-align: bottom;
+  border-radius: 3px;
+  cursor: default;
+}
+
+.time-flip-roll {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  transition: transform 0.5s var(--glide);
+}
+
+.time-flip:hover .time-flip-roll,
+.time-flip:focus-visible .time-flip-roll {
+  transform: translateY(-50%);
+}
+
+/* Gentle entrances: the rack fades up, text and cards come out of a blur */
+.enter {
+  animation: enter 0.9s var(--glide) both;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes blur-in {
+  from {
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(8px);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: blur-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .reveal,
+  .intro > p,
+  .tint,
+  .swap-a,
+  .swap-b,
+  .envelope-open img {
+    animation: none;
+  }
+
+  .selected-ghost {
+    display: none;
+  }
+
+  .card-window,
+  .card:hover .card-window,
+  .card:focus-visible .card-window {
+    transform: translate(-50%, -50%);
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
